@@ -1,0 +1,6 @@
+id=sugar-widevine-l3
+name=OneXPlayer Sugar 1 Widevine L3 DRM
+version=v1.0
+versionCode=1
+author=visorcraft
+description=Systemless AIDL Widevine L3 software DRM HAL for OneXPlayer Sugar 1 (LineageOS 24 / Android 14 vendor).

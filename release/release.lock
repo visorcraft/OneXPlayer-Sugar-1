@@ -31,6 +31,15 @@ magisk_apk_name=Magisk-v31.1.apk
 magisk_apk_url=https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk
 magisk_apk_sha256=89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7
 magisk_apk_bytes=10679283
+# Upstream Widevine AIDL APEX (never redistributed here); scripts/install-widevine-l3.sh
+# fetches and verifies the exact commit-pinned APEX and all three extracted files.
+widevine_apex_name=com.google.android.widevine.nonupdatable.apex
+widevine_apex_url=https://raw.githubusercontent.com/TheMuppets/proprietary_vendor_oneplus_sm8650-common/555bc8483ef191b7ad1f613a70e60778fdd933c8/proprietary/vendor/apex/com.google.android.widevine.nonupdatable.apex
+widevine_apex_sha256=87166b53a65b7eb1416485e6279120c098161fe31a98dd4b90e59ce1dcb9ad86
+widevine_apex_bytes=4251648
+widevine_hal_sha256=202408ce0a464833b696ad98ef9a498a4ef1fca139c4c86a2945f5af74da0769
+widevine_libcrypto_sha256=a4d4253eef41a6af6b4ac2bc3b35b17f5689a2ff0f4b0e9c5d0a063ab0a5dcc9
+widevine_manifest_sha256=cb660318d43c3dc199715c99b6ddde7a8644465ba3d8be5c46ee1115004cd891
 
 # The prepared flash set.
 system_img_sha256=16717b5db1d3eaac857254148f6869a81581550ca6e73b7f44cf8772be28ae1e

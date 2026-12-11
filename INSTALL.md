@@ -1,6 +1,6 @@
 # Install LineageOS 24 on the OneXPlayer Sugar 1
 
-This guide installs the pinned `lineage24-20261211-r8` release: LineageOS 24 (Android 17), Thermal Guard `v1.4`, permanent `ONEXSUGAR SUGAR 1` device identity, prebuilt display overlays, the Adreno OpenGL/Vulkan driver pair, OneXPlayer Sugar 1 Toolbox `v26.12.9` (including host-rendered dual-display Fusion), and **[Ghost Galleon](https://github.com/visorcraft/GhostGalleon) `v0.17.4`** as the default dual-screen Home launcher (with One X Sugar device profile, battery/clock status pill, and starter Home pins including Sugar 1 Toolbox and Google Play Store).
+This guide installs the pinned `lineage24-20261211-r8` release: LineageOS 24 (Android 17), Thermal Guard `v1.4`, permanent `ONEXSUGAR SUGAR 1` device identity, prebuilt display overlays, the Adreno OpenGL/Vulkan driver pair, OneXPlayer Sugar 1 Toolbox `v26.12.9` (including host-rendered dual-display Fusion), **[Ghost Galleon](https://github.com/visorcraft/GhostGalleon) `v0.17.4`** as the default dual-screen Home launcher (with One X Sugar device profile, battery/clock status pill, and starter Home pins including Sugar 1 Toolbox and Google Play Store), and systemless **Widevine L3 DRM** (for SD streaming playback).
 
 Run the commands from this repository's root directory. The guided installer uses `~/sugar1-lineage` as its work directory, with prepared flash images in `images/` and stock restore images in `stock/`.
 
@@ -61,7 +61,7 @@ Keep that PowerShell window open during the install (fastboot mode can enumerate
 
 ## Download the stock OTA (only 1 manual download required)
 
-The guided installer **automatically downloads and SHA-256-verifies** the pinned Odd Solutions LineageOS 24 GSI (`1.75 GB`) during `--prepare` and `Magisk-v31.1.apk` (`10.7 MB`) during `--magisk`.
+The guided installer **automatically downloads and SHA-256-verifies** the pinned Odd Solutions LineageOS 24 GSI (`1.75 GB`) during `--prepare`, `Magisk-v31.1.apk` (`10.7 MB`) during `--magisk`, and the upstream Widevine APEX (`4.25 MB`) during `--tweaks`.
 
 The only file you need to download yourself is OneXPlayer's international stock OTA (not redistributed here):
 
@@ -178,13 +178,13 @@ As soon as Magisk finishes saving the patched file, the installer automatically 
 
 The installer detects shell root automatically and finishes. The underlying steps are `scripts/install-magisk.sh --prepare` and `scripts/install-magisk.sh --flash-patched --wait-root`, both with `--stock ~/sugar1-lineage/stock`.
 
-### 6. Download, verify, and apply the tweaks, Toolbox, and Ghost Galleon launcher
+### 6. Download, verify, and apply the tweaks, Toolbox, Ghost Galleon launcher, and Widevine L3
 
 ```sh
 scripts/sugar1-install.sh --tweaks
 ```
 
-*(Pass `--no-launcher` if you prefer to keep LineageOS's stock single-screen Quickstep launcher instead of Ghost Galleon.)*
+*(Pass `--no-launcher` to keep LineageOS's stock single-screen Quickstep launcher, `--no-gpu` to skip the Adreno driver pair, or `--no-widevine` to skip Widevine L3 DRM.)*
 
 This runs `scripts/fetch-release.sh` to download the `lineage24-20261211-r8` release assets. It verifies the signed manifest with minisign key **`0224D7EC27BFF6A5`** and checks every asset against `release/release.lock`. It then runs `scripts/install-tweaks.sh`, which installs and verifies, in order:
 
@@ -193,14 +193,15 @@ This runs `scripts/fetch-release.sh` to download the `lineage24-20261211-r8` rel
 3. The pinned Adreno OpenGL `V@0762.49` and Vulkan `v886.6` modules.
 4. Toolbox `v26.12.9` and its root helper. The APK digest is pinned in `release/release.lock`; its signing-certificate SHA-256 pin is `2952e9a33020ff2bfbe34e61322552879b16de1f0a10ba35e4875e6b9f208fac`, checked with `apksigner`, `keytool`, or `openssl` when one is available.
 5. **[Ghost Galleon](https://github.com/visorcraft/GhostGalleon) `v0.17.4`** (open-source GPL-3.0 dual-screen handheld launcher built specifically with OneXPlayer Sugar 1 support). The APK digest and signing-certificate SHA-256 (`80f3a2a92818d6f27ff8cff955b9ea8708fa05e2a3e16db155a8d793337a7d22`) are verified against `release/release.lock`, installed, and automatically set as the default Home launcher (`android.app.role.HOME`, owning both primary `HOME` on the top display and `SECONDARY_HOME` on the lower display). On first launch on a Sugar 1, Ghost Galleon automatically selects the **One X Sugar** profile (`onex-sugar`), enables the compact battery/clock status pill, and seeds the first row of its Home grid with **Sugar 1 Toolbox**, **Google Play Store**, **Settings**, **Browser**, and **Magisk** (leaving the dock clean for your favorites, and never altering an existing Ghost Galleon layout).
+6. **Widevine L3 DRM (`sugar-widevine-l3`)** via `scripts/install-widevine-l3.sh`. Downloads and verifies the commit-pinned upstream Widevine APEX and every extracted payload file against `release/release.lock` (no proprietary binaries are redistributed in this repo), builds the reversible Magisk module, and installs it through a root-owned `0700` staging directory. On first DRM playback after reboot, Android automatically provisions a Widevine L3 certificate into `/data/vendor/mediadrm`, enabling SD streaming playback.
 
-Reboot once so the overlays, device identity, launcher patch, and GPU modules load. Then run the read-only check:
+Reboot once so the overlays, device identity, launcher patch, GPU, and Widevine L3 modules load. Then run the read-only check:
 
 ```sh
 scripts/install-tweaks.sh --check
 ```
 
-Confirm that both panels are ON, the guard daemon is running, the fan reports duty and RPM, `identity ONEXSUGAR SUGAR 1` is reported, the display/identity/GPU/helper modules are present, Toolbox `v26.12.9` is installed, and `launcher com.visorcraft.ghostgalleon installed` / `home com.visorcraft.ghostgalleon` are reported. Open Toolbox from the Ghost Galleon home grid and confirm that its hardware controls respond.
+Confirm that both panels are ON, the guard daemon is running, the fan reports duty and RPM, `identity ONEXSUGAR SUGAR 1` is reported, `widevine L3 registered (android.hardware.drm.IDrmFactory/widevine)` is reported, the display/identity/GPU/helper/Widevine modules are present, Toolbox `v26.12.9` is installed, and `launcher com.visorcraft.ghostgalleon installed` / `home com.visorcraft.ghostgalleon` are reported. Open Toolbox from the Ghost Galleon home grid and confirm that its hardware controls respond.
 
 *(You can switch back to the stock Quickstep launcher at any time under **Settings → Apps → Default apps → Home app**.)*
 
@@ -240,6 +241,7 @@ If a module prevents clean booting, Magisk's documented safe-mode route is to ho
 
 - **[Ghost Galleon](https://github.com/visorcraft/GhostGalleon) `v0.17.4`** installed and configured as the default dual-screen Home launcher (primary `HOME` + `SECONDARY_HOME`, `onex-sugar` profile + status pill out of the box, Grid Mode and Game Mode across both panels, live screen swap, clean End Session display reclaim, integrated upside-down panel rotation with `scripts/sync-lower-panel-rotation.sh`, and first-run starter Home grid pins for Sugar 1 Toolbox, Play Store, Settings, Browser, and Magisk).
 - **Google Play Store and Google Play Services** (pre-installed in the pinned Odd Solutions GSI — sign in with your Google account during setup or in Settings to install and update apps and games).
+- **Widevine L3 DRM (`sugar-widevine-l3`)** for SD streaming playback, provisioned automatically on first use and persisted across reboots.
 - Both panels and touch on both screens.
 - Sensor rotation on the main panel, synchronized lower-panel rotation, bottom three-button navigation, and the soft keyboard with the gamepad attached.
 - Permanent `ONEXSUGAR SUGAR 1` device identity (`sugar-device-identity` Magisk module) across reboots.
@@ -249,6 +251,7 @@ If a module prevents clean booting, Magisk's documented safe-mode route is to ho
 
 **Known limitations**
 
+- **No Widevine L1 (HD/4K DRM)** — Widevine L3 (SD streaming) works, while hardware L1 is blocked in Qualcomm TrustZone (`License: Widevine: NO CPZ: NO`, `drm_license_check` failure) because OneXPlayer never licensed Qualcomm Widevine/CPZ or provisioned an L1 keybox on Sugar 1 hardware.
 - **No Play Protect / Play Integrity device certification** (unlocked bootloader and unofficial GSI). Normal Google Play Store downloads and updates work out of the box, though apps enforcing strict Play Integrity (such as some banking apps or strict anti-cheat games) may refuse.
 - No stock OneX system updates or stock launcher integration.
 - Only stock build `V1.0.10.8.CN.G`, the `20261205` Odd Solutions GSI, and slot B are pinned and measured. Slot A is unbootable and has no `system_a`; it is not an available fallback.

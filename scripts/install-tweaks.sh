@@ -6,7 +6,8 @@
 # is the only overtemperature protection on this image, and a silent failure
 # to start it is the worst outcome this script can produce. The display and
 # launcher fixes come next, then the Adreno pair, then the Toolbox, then
-# Ghost Galleon (installed and set as the default Home launcher).
+# Ghost Galleon (installed and set as the default Home launcher), and finally
+# systemless Widevine L3 DRM.
 #
 # Nothing here flashes a partition. The base image is
 # scripts/flash-lineage.sh; root has to exist already, which means Magisk
@@ -18,9 +19,12 @@
 #   scripts/install-tweaks.sh --dry-run       print the plan, change nothing
 #   scripts/install-tweaks.sh --no-gpu        skip the Adreno pair
 #   scripts/install-tweaks.sh --no-launcher   skip Ghost Galleon launcher
+#   scripts/install-tweaks.sh --no-widevine   skip Widevine L3 DRM
 #   scripts/install-tweaks.sh --skip-fixes    do not run the display fixes
 #   scripts/install-tweaks.sh --toolbox-helper ZIP --toolbox-apk APK
 #   scripts/install-tweaks.sh --launcher-apk APK
+#   scripts/install-tweaks.sh --widevine-apex FILE
+#   scripts/install-tweaks.sh --cache-dir DIR
 #
 # --check is the post-reboot verification: both panels, the fan, and the
 # guard. Run it after every reboot that followed a change.
@@ -37,9 +41,12 @@ mode=apply
 gpu=1
 fixes=1
 launcher=1
+widevine=1
 helper_zip=""
 apk=""
 launcher_apk=""
+widevine_apex=""
+cache_dir=""
 helper_explicit=0
 apk_explicit=0
 launcher_explicit=0
@@ -50,12 +57,15 @@ while [[ $# -gt 0 ]]; do
     --dry-run) mode=dry; shift ;;
     --no-gpu) gpu=0; shift ;;
     --no-launcher) launcher=0; shift ;;
+    --no-widevine) widevine=0; shift ;;
     --skip-fixes) fixes=0; shift ;;
     --toolbox-helper) helper_zip="${2:-}"; helper_explicit=1; shift 2 ;;
     --toolbox-apk) apk="${2:-}"; apk_explicit=1; shift 2 ;;
     --launcher-apk) launcher_apk="${2:-}"; launcher_explicit=1; shift 2 ;;
+    --widevine-apex) widevine_apex="${2:-}"; shift 2 ;;
+    --cache-dir) cache_dir="${2:-}"; shift 2 ;;
     --release-dir) releasedir="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -349,7 +359,7 @@ do_check() {
   say "keyboard $(sh_ settings get secure show_ime_with_hard_keyboard) (1 shows the soft keyboard with the gamepad attached)"
   say "navmode  $(sh_ settings get secure navigation_mode) (0 is the 3-button bar)"
   local m prop version pkg_dump app_version identity_manufacturer identity_model home_holder
-  for m in sugar-thermal-guard sugar-device-identity adreno-xiaomi14 adreno-v886 sugar-toolbox-helper sugar-display; do
+  for m in sugar-thermal-guard sugar-device-identity adreno-xiaomi14 adreno-v886 sugar-toolbox-helper sugar-display sugar-widevine-l3; do
     if module_present "${m}"; then
       prop="$(as_root "if [ -f /data/adb/modules_update/${m}/module.prop ]; then cat /data/adb/modules_update/${m}/module.prop; elif [ -f /data/adb/modules/${m}/module.prop ]; then cat /data/adb/modules/${m}/module.prop; fi" || true)"
       version="$(sed -n 's/^version=//p' <<< "${prop}")"
@@ -359,6 +369,11 @@ do_check() {
       say "module   ${m} absent"
     fi
   done
+  if as_root 'service list | grep -Fq android.hardware.drm.IDrmFactory/widevine' >/dev/null 2>&1; then
+    say "widevine L3 registered (android.hardware.drm.IDrmFactory/widevine)"
+  else
+    say "widevine NOT registered"
+  fi
   identity_manufacturer="$(sh_ getprop ro.product.manufacturer)"
   identity_model="$(sh_ getprop ro.product.model)"
   say "identity ${identity_manufacturer} ${identity_model}"
@@ -486,11 +501,29 @@ do_apply() {
     say "skipping Ghost Galleon launcher (--no-launcher)"
   fi
 
+  if [[ "${widevine}" -eq 1 ]]; then
+    step "Widevine L3 DRM"
+    if [[ -z "${widevine_apex_url:-}" || -z "${widevine_apex_sha256:-}" ]]; then
+      say "release.lock pins no Widevine L3 APEX, so Widevine was not installed."
+    else
+      local -a wv_args=(--lock "${lock}")
+      if [[ -n "${widevine_apex}" ]]; then
+        wv_args+=(--apex "${widevine_apex}")
+      elif [[ -n "${cache_dir}" ]]; then
+        wv_args+=(--cache-dir "${cache_dir}")
+      fi
+      "${here}/install-widevine-l3.sh" "${wv_args[@]}" || \
+        die "install-widevine-l3.sh failed. Pass --no-widevine to continue without Widevine L3."
+    fi
+  else
+    say "skipping Widevine L3 DRM (--no-widevine)"
+  fi
+
   step "now"
   guard_report || die "the guard stopped while this ran"
   fan_report
   say ""
-  say "Reboot once: the overlays, patched launcher, device identity and GPU modules load on the next boot."
+  say "Reboot once: the overlays, patched launcher, device identity, GPU, and Widevine L3 modules load on the next boot."
   say "After it comes back, run:  scripts/install-tweaks.sh --check"
   say "That check is what proves both panels still draw. If it fails, hold volume down at power-on"
   say "for Magisk safe mode and remove the last module you added."
@@ -530,6 +563,15 @@ case "${mode}" in
       fi
     else
       say "would: skip Ghost Galleon launcher (--no-launcher)"
+    fi
+    if [[ "${widevine}" -eq 1 ]]; then
+      if [[ -z "${widevine_apex_url:-}" || -z "${widevine_apex_sha256:-}" ]]; then
+        say "would: skip Widevine L3 DRM (nothing pinned in release.lock)"
+      else
+        say "would: verify and install systemless Widevine L3 DRM module (sugar-widevine-l3)"
+      fi
+    else
+      say "would: skip Widevine L3 DRM (--no-widevine)"
     fi
     say "would: ask for one reboot, then verify both panels"
     ;;

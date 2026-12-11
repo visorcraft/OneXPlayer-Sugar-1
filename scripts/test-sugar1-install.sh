@@ -211,6 +211,8 @@ printf '%s\n' \
   'module   adreno-v886 present' \
   'module   sugar-toolbox-helper present' \
   'module   sugar-display present' \
+  'module   sugar-widevine-l3 present' \
+  'widevine L3 registered (android.hardware.drm.IDrmFactory/widevine)' \
   'app      com.visorcraft.sugar1toolbox installed' \
   'launcher com.visorcraft.ghostgalleon installed' \
   'home     com.visorcraft.ghostgalleon'
@@ -536,7 +538,7 @@ assert_contains "magisk detected the newly created patched image" "${out}" "dete
 assert_contains "magisk passed downloaded APK to --prepare" "${magisk_log}" "--prepare --stock ${work}/magisk-wd/stock --magisk-apk ${work}/magisk-wd/downloads/Magisk-v31.1.apk"
 assert_contains "magisk automatically invoked --flash-patched --wait-root" "${magisk_log}" "--flash-patched --stock ${work}/magisk-wd/stock --wait-root"
 
-# 22. --tweaks fetches, verifies, and forwards --no-gpu / --no-launcher to install-tweaks.sh.
+# 22. --tweaks fetches, verifies, and forwards --cache-dir / --no-gpu / --no-launcher / --no-widevine.
 tweaks_args_log="${work}/tweaks-args.log"
 cat > "${repo}/scripts/install-tweaks.sh" <<STUB
 #!/usr/bin/env bash
@@ -544,15 +546,15 @@ printf '%s\n' "\$*" > "${tweaks_args_log}"
 STUB
 chmod 755 "${repo}/scripts/install-tweaks.sh"
 if RELEASE_BASE_URL="file://${work}/publish" \
-     bash "${repo}/scripts/sugar1-install.sh" --tweaks --no-gpu --no-launcher \
+     bash "${repo}/scripts/sugar1-install.sh" --tweaks --no-gpu --no-launcher --no-widevine \
        --workdir "${work}/tweaks-wd" > "${out}" 2>&1; then
   ok "tweaks fetches verified release and invokes install-tweaks.sh"
 else
   bad "tweaks failed with local file:// release"
   sed 's/^/      /' "${out}" | tail -12
 fi
-assert_contains "tweaks forwards --release-dir, --no-gpu, and --no-launcher" \
-  "${tweaks_args_log}" "--release-dir ${work}/tweaks-wd/release --no-gpu --no-launcher"
+assert_contains "tweaks forwards --release-dir, --cache-dir, --no-gpu, --no-launcher, and --no-widevine" \
+  "${tweaks_args_log}" "--release-dir ${work}/tweaks-wd/release --cache-dir ${work}/tweaks-wd/downloads --no-gpu --no-launcher --no-widevine"
 
 printf '\n%s passed, %s failed\n' "${pass}" "${fail}"
 [[ "${fail}" -eq 0 ]]

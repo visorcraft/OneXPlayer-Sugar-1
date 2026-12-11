@@ -63,7 +63,7 @@ scripts/sugar1-install.sh --tweaks
 ```
 
 > [!NOTE]
-> `scripts/sugar1-install.sh --tweaks` downloads the signed [`lineage24-20261211-r8`](https://github.com/visorcraft/OneXPlayer-Sugar-1/releases/tag/lineage24-20261211-r8) release, verifies every SHA-256 and APK signing certificate against [`release/release.lock`](release/release.lock), and installs Thermal Guard, display fixes, device identity, Adreno drivers, Sugar 1 Toolbox, and Ghost Galleon. Pass `--no-launcher` to keep stock Quickstep or `--no-gpu` to skip the Adreno driver pair.
+> `scripts/sugar1-install.sh --tweaks` downloads the signed [`lineage24-20261211-r8`](https://github.com/visorcraft/OneXPlayer-Sugar-1/releases/tag/lineage24-20261211-r8) release, verifies every SHA-256 and APK signing certificate against [`release/release.lock`](release/release.lock), and installs Thermal Guard, display fixes, device identity, Adreno drivers, Sugar 1 Toolbox, Ghost Galleon, and systemless Widevine L3 DRM. Pass `--no-launcher` to keep stock Quickstep, `--no-gpu` to skip the Adreno driver pair, or `--no-widevine` to skip Widevine L3.
 
 ---
 
@@ -72,6 +72,7 @@ scripts/sugar1-install.sh --tweaks
 ### System, identity &amp; Google Play
 
 - **📱 LineageOS 24 (Android 17, SDK 37)** - Clean, modern AOSP/Lineage base running on both internal OLED panels (`2160×1080` top + `1240×1080` lower) with Google Play Store &amp; Play Services support (via the included MindTheGapps/GMS guidance in [`INSTALL.md`](INSTALL.md)).
+- **🎬 Widevine L3 DRM (SD Streaming)** - Installed automatically via the reversible `sugar-widevine-l3` Magisk module (`scripts/install-widevine-l3.sh`), enabling Widevine L3 software DRM so you can watch DRM-protected **SD content** in streaming apps (hardware Widevine L1 is not possible on the Sugar 1 because OneXPlayer never licensed Qualcomm Widevine/CPZ or provisioned a factory L1 keybox in TrustZone).
 - **🏷️ Permanent `ONEXSUGAR SUGAR 1` Identity** - Systemless Magisk module (`sugar-device-identity`) sets all 12 stock system-side `ro.product.*` properties so Android, games, and benchmarks report `ONEXSUGAR SUGAR 1` permanently across reboots.
 - **🧭 Dual-Panel Ergonomics** - Prebuilt static overlays (`sugar-display-overlays.zip`, zero host SDK required) put the 3-button navigation bar at the bottom in landscape, enable landscape launcher rotation, keep the soft keyboard usable with the built-in gamepad attached, and synchronize lower-panel rotation (`scripts/sync-lower-panel-rotation.sh`) when playing upside-down.
 
@@ -155,7 +156,7 @@ Every installer script is fail-closed and backed by automated stub test suites (
 
 ## Non-redistribution &amp; license
 
-This repository does **not** redistribute OneXPlayer's stock OTA, extracted stock partition images, the LineageOS GSI image, or third-party APKs pulled from stock firmware. Obtain the stock OTA and LineageOS GSI directly from their upstream sources as documented in [`INSTALL.md`](INSTALL.md); every script verifies their pinned SHA-256 digests before use.
+This repository does **not** redistribute OneXPlayer's stock OTA, extracted stock partition images, the LineageOS GSI image, Google's Widevine APEX binary, or third-party APKs pulled from stock firmware. Obtain the stock OTA directly from OneXPlayer as documented in [`INSTALL.md`](INSTALL.md); the installer downloads the pinned LineageOS GSI, Magisk APK, and upstream Widevine APEX directly from their upstream sources and verifies every SHA-256 digest before use.
 
 Scripts, tooling, and documentation in this repository are licensed under the **GNU General Public License v3.0** ([`GPL-3.0-only`](https://spdx.org/licenses/GPL-3.0-only.html)) - see [`LICENSE`](LICENSE). The bundled **[Ghost Galleon](https://github.com/visorcraft/GhostGalleon)** APK attached to releases is likewise licensed under **GPL-3.0** with full source published upstream.
 

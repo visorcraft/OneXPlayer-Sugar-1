@@ -33,6 +33,13 @@ printf 'guard installed\n'
 STUB
 chmod 755 "${work}/repo/scripts/install-thermal-guard.sh"
 
+cat > "${work}/repo/scripts/install-widevine-l3.sh" <<'STUB'
+#!/usr/bin/env bash
+printf 'widevine %s\n' "$*" >> "${STUB_LOG}"
+printf 'staged   sugar-widevine-l3\n'
+STUB
+chmod 755 "${work}/repo/scripts/install-widevine-l3.sh"
+
 # Build a minimal valid Magisk module zip for the Toolbox helper.
 mkdir -p "${work}/mod"
 printf 'id=sugar-toolbox-helper\nversion=v26.12.9\n' > "${work}/mod/module.prop"
@@ -61,6 +68,13 @@ toolbox_apk_sha256=$(sha "${work}/repo/release/toolbox.apk")
 launcher_version=v0.17.1
 launcher_apk_zip=ghostgalleon.apk
 launcher_apk_sha256=$(sha "${work}/repo/release/ghostgalleon.apk")
+widevine_apex_name=widevine.apex
+widevine_apex_url=file://${work}/repo/release/widevine.apex
+widevine_apex_sha256=$(printf '0%.0s' {1..64})
+widevine_apex_bytes=16
+widevine_hal_sha256=$(printf '1%.0s' {1..64})
+widevine_libcrypto_sha256=$(printf '2%.0s' {1..64})
+widevine_manifest_sha256=$(printf '3%.0s' {1..64})
 EOF
 
 log="${work}/adb.log"
@@ -136,6 +150,9 @@ if [[ "${1:-}" == "shell" ]]; then
     *"module.prop"*)
       printf 'version=v1.0\n'
       ;;
+    *"service list | grep -Fq android.hardware.drm.IDrmFactory/widevine"*)
+      exit 0
+      ;;
     "pm path com.visorcraft.sugar1toolbox")
       printf 'package:/data/app/toolbox/base.apk\n'
       ;;
@@ -193,6 +210,12 @@ assert_contains "dry-run plans Ghost Galleon install and default Home role" \
 bash "${work}/repo/scripts/install-tweaks.sh" --dry-run --no-launcher > "${out}" 2>&1
 assert_contains "dry-run --no-launcher skips Ghost Galleon" \
   "${out}" "skip Ghost Galleon launcher (--no-launcher)"
+assert_contains "dry-run plans Widevine L3 by default" \
+  "${out}" "Widevine L3 DRM module (sugar-widevine-l3)"
+
+bash "${work}/repo/scripts/install-tweaks.sh" --dry-run --no-widevine > "${out}" 2>&1
+assert_contains "dry-run --no-widevine skips Widevine L3" \
+  "${out}" "skip Widevine L3 DRM (--no-widevine)"
 
 # 2. Happy path: Toolbox installs BEFORE Ghost Galleon, then HOME role is set.
 : > "${log}"
@@ -214,6 +237,23 @@ else
 fi
 assert_contains "apply reports default Home launcher set" \
   "${out}" "default Home launcher set to com.visorcraft.ghostgalleon"
+assert_contains "apply installs Widevine L3 by default" \
+  "${log}" "widevine --lock "
+
+# 2b. --no-widevine skips Widevine L3 cleanly.
+: > "${log}"
+printf 'com.android.launcher3\n' > "${state}"
+if env ADB="${work}/bin/adb" STUB_LOG="${log}" STUB_STATE="${state}" \
+     bash "${work}/repo/scripts/install-tweaks.sh" --skip-fixes --no-gpu --no-widevine > "${out}" 2>&1; then
+  ok "apply --no-widevine succeeds"
+else
+  bad "apply --no-widevine failed"
+fi
+if ! grep -Fq 'widevine --lock' "${log}"; then
+  ok "--no-widevine does not invoke install-widevine-l3.sh"
+else
+  bad "--no-widevine still invoked install-widevine-l3.sh"
+fi
 
 # 3. --check reports Ghost Galleon version and active HOME role holder.
 if env ADB="${work}/bin/adb" STUB_LOG="${log}" STUB_STATE="${state}" \
@@ -226,6 +266,10 @@ assert_contains "check reports Ghost Galleon installed" \
   "${out}" "launcher com.visorcraft.ghostgalleon installed (versionName 0.17.1)"
 assert_contains "check reports Ghost Galleon as active Home role" \
   "${out}" "home     com.visorcraft.ghostgalleon"
+assert_contains "check reports Widevine L3 module present" \
+  "${out}" "module   sugar-widevine-l3 present"
+assert_contains "check reports Widevine L3 registered" \
+  "${out}" "widevine L3 registered (android.hardware.drm.IDrmFactory/widevine)"
 
 # 4. --no-launcher skips Ghost Galleon install and role change.
 : > "${log}"

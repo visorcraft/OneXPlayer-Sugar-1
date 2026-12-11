@@ -245,6 +245,19 @@ Because this is a generic `lineage_gsi_arm64` system image, Android's system-sid
 
 `scripts/fix-device-identity.sh` (invoked automatically by `scripts/apply-lineage-fixes.sh` and `scripts/install-tweaks.sh`) installs a systemless Magisk module at `/data/adb/modules/sugar-device-identity` whose `system.prop` sets the 12 stock system-side identity properties (`ro.product.{,system.,product.,system_ext.}{brand=ONEXSUGAR,manufacturer=ONEXSUGAR,model=SUGAR 1}`) via Magisk's early `resetprop` pass, persisting permanently across every reboot. Vendor, ODM, DLKM, and bootimage properties (`qti` / `QUALCOMM` / `pineapple`) and `ro.build.display.id` stay untouched. Run `scripts/fix-device-identity.sh --check` to verify or `--remove` to undo.
 
+## Widevine L3 DRM
+
+Stock Sugar 1 ships without a Widevine DRM HAL or VINTF declaration, though its untouched stock Android 14 `/vendor` already includes `hal_drm_widevine` SELinux policy and `android.hardware.drm.IDrmFactory/widevine` service contexts.
+
+`scripts/install-widevine-l3.sh` (invoked automatically by `scripts/install-tweaks.sh` and `scripts/sugar1-install.sh --tweaks`; skip with `--no-widevine`) downloads the commit-pinned upstream `com.google.android.widevine.nonupdatable.apex` (`4,251,648` bytes), verifies both the APEX digest and each extracted payload file (`apex_manifest.pb`, `android.hardware.drm-service.widevine`, `libcrypto.so`) using pure Python without redistributing Google binaries in this repository, and installs the systemless Magisk module `sugar-widevine-l3`:
+
+- Magisk mounts `android.hardware.drm-service.widevine.xml` into `/vendor/etc/vintf/manifest/`.
+- `service.sh` bind-mounts the APEX payload tree read-only at `/apex/com.google.android.widevine` (labeled `vendor_file` / `hal_drm_widevine_exec`), bumps `/apex/apex-info-list.xml`'s `mtime` so `servicemanager`'s `libvintf` reloads its cached device manifest cleanly without restarting `servicemanager`, and runs the Widevine AIDL HAL under `u:r:hal_drm_widevine:s0` (`uid=media`, capabilities dropped).
+- Verified end-to-end across a cold reboot: Widevine CDM `18.0.0@341910000` (`securityLevel=L3`, `systemId=34137`) provisions a signed Google device certificate into `/data/vendor/mediadrm/IDM1013/L3/`, acquires streaming licenses, and decrypts/decodes CENC-encrypted H.264 streams for SD playback.
+- Hardware Widevine L1 is impossible on Sugar 1: even when the HAL loads `/vendor/firmware_mnt/image/widevine.mbn` via `SMCInvoke`, Qualcomm TrustZone rejects initialization (`ICPZLicense_check returned error : 13`, `License: Widevine: NO CPZ: NO`, `drm_license_check : 2405`) because OneXPlayer never licensed Qualcomm Widevine/CPZ or factory-provisioned a Google L1 keybox.
+
+Run `scripts/install-widevine-l3.sh --check` to verify live status or `--remove` to uninstall.
+
 ## GPU
 
 `com.adrenotools.driverdownloader` versionName 1.0, versionCode 1, is the current GitHub release tagged `fetcher_v1.2` (`adrenotools_driver_downloader.apk`, 22,213,975 bytes). The tag says 1.2 and the manifest says 1.0. That apk was reinstalled on 2026-12-09. The vendor image still has `com.qualcomm.qti.gpudrivers.pineapple.api34`: Qualcomm Adreno 750, OpenGL ES 3.2 `V@0762.30`, built 2024-10-18. `vendor` was not flashed.

@@ -14,6 +14,8 @@ gsi=""
 magisk_apk=""
 no_gpu=0
 no_launcher=0
+no_widevine=0
+widevine_apex=""
 next_step=""
 
 usage() {
@@ -26,7 +28,7 @@ Usage:
   scripts/sugar1-install.sh --unlock-check
   scripts/sugar1-install.sh --flash [--workdir DIR]
   scripts/sugar1-install.sh --magisk [--workdir DIR] [--magisk-apk APK]
-  scripts/sugar1-install.sh --tweaks [--workdir DIR] [--no-gpu] [--no-launcher]
+  scripts/sugar1-install.sh --tweaks [--workdir DIR] [--no-gpu] [--no-launcher] [--no-widevine]
 
 Follow the steps in this order:
   1. --doctor       Read-only host, workdir, and attached-device diagnosis.
@@ -37,7 +39,7 @@ Follow the steps in this order:
   5. --magisk       Auto-download Magisk 31.1 if omitted, open Magisk on the
                     device to patch stock init_boot, and flash init_boot_b only.
   6. --tweaks       Download, verify, and install the guard, fixes, GPU, Toolbox,
-                    and Ghost Galleon default launcher.
+                    Ghost Galleon default launcher, and Widevine L3 DRM.
 
 The default workdir is ${HOME}/sugar1-lineage. Unlocking always stays manual:
 this program never runs 'fastboot oem unlock', switches slots, or relocks.
@@ -59,6 +61,8 @@ while [[ $# -gt 0 ]]; do
     --magisk-apk) [[ $# -ge 2 ]] || die "--magisk-apk needs a file"; magisk_apk="$2"; shift 2 ;;
     --no-gpu) no_gpu=1; shift ;;
     --no-launcher) no_launcher=1; shift ;;
+    --no-widevine) no_widevine=1; shift ;;
+    --widevine-apex) [[ $# -ge 2 ]] || die "--widevine-apex needs a file"; widevine_apex="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown option: $1" ;;
   esac
@@ -294,8 +298,8 @@ doctor_adb() { # serial
     say "Shell root is available; running the read-only tweaks check."
     check_output="$("${here}/install-tweaks.sh" --check 2>&1)" || check_rc=$?
     printf '%s\n' "${check_output}"
-    if [[ "${check_rc}" -eq 0 ]] && ! grep -Eq 'NOT running|NOT both on|absent|not installed' <<< "${check_output}"; then
-      say "All modules, thermal guard, panels, Toolbox, and Ghost Galleon launcher are healthy."
+    if [[ "${check_rc}" -eq 0 ]] && ! grep -Eq 'NOT running|NOT both on|NOT registered|absent|not installed' <<< "${check_output}"; then
+      say "All modules, thermal guard, panels, Toolbox, Ghost Galleon launcher, and Widevine L3 are healthy."
       next_step="No installation step is needed; keep this verified workdir for recovery."
     else
       say "The post-install state is incomplete or unhealthy."
@@ -534,9 +538,11 @@ do_magisk() {
 do_tweaks() {
   require_lock
   "${here}/fetch-release.sh" "${workdir}/release"
-  local -a tweak_args=(--release-dir "${workdir}/release")
+  local -a tweak_args=(--release-dir "${workdir}/release" --cache-dir "${workdir}/downloads")
   [[ "${no_gpu}" -eq 0 ]] || tweak_args+=(--no-gpu)
   [[ "${no_launcher}" -eq 0 ]] || tweak_args+=(--no-launcher)
+  [[ "${no_widevine}" -eq 0 ]] || tweak_args+=(--no-widevine)
+  [[ -z "${widevine_apex}" ]] || tweak_args+=(--widevine-apex "${widevine_apex}")
   "${here}/install-tweaks.sh" "${tweak_args[@]}"
   say ""
   say "Reboot once, then run: scripts/install-tweaks.sh --check"

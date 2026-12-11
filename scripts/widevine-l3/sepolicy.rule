@@ -1,0 +1,5 @@
+allow hal_drm_widevine hal_drm_widevine_exec file { read getattr map execute open entrypoint }
+allow hal_drm_widevine hal_drm_service service_manager { add find }
+allow hal_drm_widevine vendor_mediadrm_vendor_data_file dir { create read write getattr setattr search add_name remove_name open rmdir }
+allow hal_drm_widevine vendor_mediadrm_vendor_data_file file { create read write getattr setattr append unlink rename open map lock }
+allow magisk hal_drm_widevine process { transition }
