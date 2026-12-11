@@ -3,11 +3,10 @@
 </p>
 
 <p align="center">
-  <b>Clean, guarded LineageOS 24 (Android 17) for the OneXPlayer Sugar 1 dual-screen handheld.</b>
+  <b>Breathe new life into your OneXPlayer Sugar 1 with LineageOS 24 (Android 17).</b>
   <br />
-  Cryptographically verified installer · native dual-display launcher · hardware-calibrated performance, cooling &amp; RGB · Google Play ready.
-  <br />
-  Built for slot <code>_b</code> · fails closed on every check · zero redistributed OEM or GSI binaries.
+  OneXPlayer moved on from the Sugar 1, leaving great dual-screen hardware stuck on an aging Android 14 build.
+  This project makes it easy to upgrade to Android 17 for modern features, fresh security fixes, faster performance, and a purpose-built dual-screen experience, with safety checks built in every step of the way.
 </p>
 
 <p align="center">
