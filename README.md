@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/sugar1_lineage_banner.png" alt="OneXPlayer Sugar 1 — LineageOS 24 (Android 17)" width="760">
+  <img src="assets/sugar1_lineage_banner.png" alt="OneXPlayer Sugar 1 - LineageOS 24 (Android 17)" width="760">
 </p>
 
 <p align="center">
@@ -69,24 +69,24 @@ scripts/sugar1-install.sh --tweaks
 
 ### System, identity &amp; Google Play
 
-- **📱 LineageOS 24 (Android 17, SDK 37)** — Clean, modern AOSP/Lineage base running on both internal OLED panels (`2160×1080` top + `1240×1080` lower) with Google Play Store &amp; Play Services support (via the included MindTheGapps/GMS guidance in [`INSTALL.md`](INSTALL.md)).
-- **🏷️ Permanent `ONEXSUGAR SUGAR 1` Identity** — Systemless Magisk module (`sugar-device-identity`) sets all 12 stock system-side `ro.product.*` properties so Android, games, and benchmarks report `ONEXSUGAR SUGAR 1` permanently across reboots.
-- **🧭 Dual-Panel Ergonomics** — Prebuilt static overlays (`sugar-display-overlays.zip`, zero host SDK required) put the 3-button navigation bar at the bottom in landscape, enable landscape launcher rotation, keep the soft keyboard usable with the built-in gamepad attached, and synchronize lower-panel rotation (`scripts/sync-lower-panel-rotation.sh`) when playing upside-down.
+- **📱 LineageOS 24 (Android 17, SDK 37)** - Clean, modern AOSP/Lineage base running on both internal OLED panels (`2160×1080` top + `1240×1080` lower) with Google Play Store &amp; Play Services support (via the included MindTheGapps/GMS guidance in [`INSTALL.md`](INSTALL.md)).
+- **🏷️ Permanent `ONEXSUGAR SUGAR 1` Identity** - Systemless Magisk module (`sugar-device-identity`) sets all 12 stock system-side `ro.product.*` properties so Android, games, and benchmarks report `ONEXSUGAR SUGAR 1` permanently across reboots.
+- **🧭 Dual-Panel Ergonomics** - Prebuilt static overlays (`sugar-display-overlays.zip`, zero host SDK required) put the 3-button navigation bar at the bottom in landscape, enable landscape launcher rotation, keep the soft keyboard usable with the built-in gamepad attached, and synchronize lower-panel rotation (`scripts/sync-lower-panel-rotation.sh`) when playing upside-down.
 
 ### Dual-screen launcher &amp; hardware control
 
-- **🎮 [Ghost Galleon `v0.17.4`](https://github.com/visorcraft/GhostGalleon) (Default Home)** — Open-source (GPL-3.0) gamepad-first dual-screen launcher bundled and set as the default `HOME` launcher automatically. Owns both primary `HOME` (top) and `SECONDARY_HOME` (bottom) cleanly, auto-configures the **One X Sugar** profile (`onex-sugar`) + battery/clock status pill on first run, seeds starter pins (**Sugar 1 Toolbox**, **Google Play Store**, **Settings**, **Browser**, **Magisk**), supports live screen swap (`X`), seamless cross-screen D-pad Up/Down focus transfer between top and lower panels, and cleanly reclaims displays on **End session**.
-- **🛠️ [OneXPlayer Sugar 1 Toolbox `v26.12.9`](https://github.com/visorcraft/OneXPlayer-Sugar-1-Toolbox)** — Clean-room native replacement for stock Sugar Console, pinned by digest and signing certificate:
-  - **Dual-Display Fusion** — Renders one seamless `3400×1080` canvas across both landscape panels via a root `SurfaceControl` host with full touch forwarding and zero SystemUI replacement.
-  - **Calibrated Quiet / Balanced / Performance Profiles** — 25 tuned Qualcomm `pineapple` WALT, `uclamp`, `core_ctl`, DDR/LLCC `bwmon`, and Adreno nodes with a 5-second drift guard across all three modes.
-  - **Zero-RPM Fan Curves &amp; Power** — Silent `0 RPM` below `50 °C` (Auto) or `58 °C` (Quiet), Quick `99%`, manual duty slider, supervised bypass charging, and custom charge limits.
-  - **All 20 Hardware RGB Effects (`0x01`–`0x14`)** — 12 animated effects (including 6 hidden stock firmware animations), 7 blink presets, solid color picker, and 4 brightness steps.
-  - **Gamepad, Key Mapping, Overlay &amp; Recording** — Virtual gamepad with ABXY/shoulder swap, stick deadzone, mouse mode, button/touch remapping, floating in-game overlay, and top-panel screen recording.
+- **🎮 [Ghost Galleon `v0.17.4`](https://github.com/visorcraft/GhostGalleon) (Default Home)** - Open-source (GPL-3.0) gamepad-first dual-screen launcher bundled and set as the default `HOME` launcher automatically. Owns both primary `HOME` (top) and `SECONDARY_HOME` (bottom) cleanly, auto-configures the **One X Sugar** profile (`onex-sugar`) + battery/clock status pill on first run, seeds starter pins (**Sugar 1 Toolbox**, **Google Play Store**, **Settings**, **Browser**, **Magisk**), supports live screen swap (`X`), seamless cross-screen D-pad Up/Down focus transfer between top and lower panels, and cleanly reclaims displays on **End session**.
+- **🛠️ [OneXPlayer Sugar 1 Toolbox `v26.12.9`](https://github.com/visorcraft/OneXPlayer-Sugar-1-Toolbox)** - Clean-room native replacement for stock Sugar Console, pinned by digest and signing certificate:
+  - **Dual-Display Fusion** - Renders one seamless `3400×1080` canvas across both landscape panels via a root `SurfaceControl` host with full touch forwarding and zero SystemUI replacement.
+  - **Calibrated Quiet / Balanced / Performance Profiles** - 25 tuned Qualcomm `pineapple` WALT, `uclamp`, `core_ctl`, DDR/LLCC `bwmon`, and Adreno nodes with a 5-second drift guard across all three modes.
+  - **Zero-RPM Fan Curves &amp; Power** - Silent `0 RPM` below `50 °C` (Auto) or `58 °C` (Quiet), Quick `99%`, manual duty slider, supervised bypass charging, and custom charge limits.
+  - **All 20 Hardware RGB Effects (`0x01`–`0x14`)** - 12 animated effects (including 6 hidden stock firmware animations), 7 blink presets, solid color picker, and 4 brightness steps.
+  - **Gamepad, Key Mapping, Overlay &amp; Recording** - Virtual gamepad with ABXY/shoulder swap, stick deadzone, mouse mode, button/touch remapping, floating in-game overlay, and top-panel screen recording.
 
 ### Cooling &amp; graphics
 
-- **🛡️ Thermal Guard `v1.4` (Installed First, Always)** — Independent root Magisk daemon that resolves the `pwmfan` hwmon node dynamically and protects the `SG8350P` even if the Toolbox crashes or is removed: forces `99%` fan at `80 °C`, clamps CPU clocks at `103 °C` (3 samples), and powers off at `110 °C` (3 samples). `scripts/install-tweaks.sh` refuses to install anything else until Thermal Guard is proven running.
-- **⚡ Upgraded Adreno Driver Pair** — OpenGL ES `V@0762.49` (Xiaomi 14 `houji`) paired with Qualcomm Vulkan `v886.6` (`d19dedb9cd`) as clean systemless Magisk modules.
+- **🛡️ Thermal Guard `v1.4` (Installed First, Always)** - Independent root Magisk daemon that resolves the `pwmfan` hwmon node dynamically and protects the `SG8350P` even if the Toolbox crashes or is removed: forces `99%` fan at `80 °C`, clamps CPU clocks at `103 °C` (3 samples), and powers off at `110 °C` (3 samples). `scripts/install-tweaks.sh` refuses to install anything else until Thermal Guard is proven running.
+- **⚡ Upgraded Adreno Driver Pair** - OpenGL ES `V@0762.49` (Xiaomi 14 `houji`) paired with Qualcomm Vulkan `v886.6` (`d19dedb9cd`) as clean systemless Magisk modules.
 
 ---
 
@@ -96,8 +96,8 @@ Measured on the OneXPlayer Sugar 1 (`SG8350P`, 3.30 GHz Cortex-X4 + Adreno 750) 
 
 | Configuration | Single-Core | Multi-Core | GPU OpenCL | GPU Vulkan | Report |
 |---|---:|---:|---:|---:|---|
-| Stock Sugar 1 (Android 14, reference) | 2,240 | 7,000 | — | — | Reference |
-| RedMagic 9S Pro (3.40 GHz 8 Gen 3 Leading) | 2,310 | 7,225 | — | — | [CPU 18203280](https://browser.geekbench.com/v6/cpu/18203280) |
+| Stock Sugar 1 (Android 14, reference) | 2,240 | 7,000 | - | - | Reference |
+| RedMagic 9S Pro (3.40 GHz 8 Gen 3 Leading) | 2,310 | 7,225 | - | - | [CPU 18203280](https://browser.geekbench.com/v6/cpu/18203280) |
 | **Sugar 1 on LineageOS 24 (Performance)** | **2,314** | **7,272** | **17,307** | **22,621** | [CPU 19582928](https://browser.geekbench.com/v6/cpu/19582928) · [OpenCL](https://browser.geekbench.com/v6/compute/7012247) · [Vulkan](https://browser.geekbench.com/v6/compute/7012248) |
 
 Battery power draw measured under sustained 4-thread CPU load across Toolbox `v26.12.7+` profiles:
@@ -118,7 +118,7 @@ Battery power draw measured under sustained 4-thread CPU load across Toolbox `v2
 | **SoC / GPU / RAM / Storage** | Snapdragon G3 Gen 3 (`SG8350P`) · Adreno 750 · 16 GB RAM · 512 GB UFS 4.0 |
 | **Displays** | Port 131 `6.01"` `2160×1080` OLED + Port 132 `3.92"` `1240×1080` OLED |
 | **Required Stock Base** | International `V1.0.10.8.CN.G` (`eng.builde.20251212.105623`) |
-| **Active Slot** | **Slot `_b` ONLY** — slot `_a` has no `system_a` and is unbootable |
+| **Active Slot** | **Slot `_b` ONLY** - slot `_a` has no `system_a` and is unbootable |
 | **Release Signature** | Ed25519 minisign key ID **`0224D7EC27BFF6A5`** ([`release/minisign.pub`](release/minisign.pub)) |
 
 Every installer script is fail-closed and backed by automated stub test suites (`scripts/test-*.sh`):
@@ -144,8 +144,8 @@ Every installer script is fail-closed and backed by automated stub test suites (
 
 ### Related repositories
 
-- **[`visorcraft/OneXPlayer-Sugar-1-Toolbox`](https://github.com/visorcraft/OneXPlayer-Sugar-1-Toolbox)** — Native replacement for Sugar Console (Kotlin/Compose app + C11 Magisk root daemon + Dual-Display Fusion host).
-- **[`visorcraft/GhostGalleon`](https://github.com/visorcraft/GhostGalleon)** — Open-source (GPL-3.0) dual-screen handheld Home launcher bundled by default.
+- **[`visorcraft/OneXPlayer-Sugar-1-Toolbox`](https://github.com/visorcraft/OneXPlayer-Sugar-1-Toolbox)** - Native replacement for Sugar Console (Kotlin/Compose app + C11 Magisk root daemon + Dual-Display Fusion host).
+- **[`visorcraft/GhostGalleon`](https://github.com/visorcraft/GhostGalleon)** - Open-source (GPL-3.0) dual-screen handheld Home launcher bundled by default.
 
 ---
 
@@ -153,6 +153,6 @@ Every installer script is fail-closed and backed by automated stub test suites (
 
 This repository does **not** redistribute OneXPlayer's stock OTA, extracted stock partition images, the LineageOS GSI image, or third-party APKs pulled from stock firmware. Obtain the stock OTA and LineageOS GSI directly from their upstream sources as documented in [`INSTALL.md`](INSTALL.md); every script verifies their pinned SHA-256 digests before use.
 
-Scripts, tooling, and documentation in this repository are licensed under the **GNU General Public License v3.0** ([`GPL-3.0-only`](https://spdx.org/licenses/GPL-3.0-only.html)) — see [`LICENSE`](LICENSE). The bundled **[Ghost Galleon](https://github.com/visorcraft/GhostGalleon)** APK attached to releases is likewise licensed under **GPL-3.0** with full source published upstream.
+Scripts, tooling, and documentation in this repository are licensed under the **GNU General Public License v3.0** ([`GPL-3.0-only`](https://spdx.org/licenses/GPL-3.0-only.html)) - see [`LICENSE`](LICENSE). The bundled **[Ghost Galleon](https://github.com/visorcraft/GhostGalleon)** APK attached to releases is likewise licensed under **GPL-3.0** with full source published upstream.
 
 This is an independent community project and is not affiliated with or endorsed by OneXPlayer, One-Netbook, Qualcomm, or the LineageOS Project.
