@@ -17,6 +17,9 @@
   <img src="https://img.shields.io/badge/license-GPL--3.0--only-blue" alt="License: GPL-3.0-only" />
 </p>
 
+> [!WARNING]
+> **This will wipe your device - back up all game saves, photos, and personal files first.**
+
 ---
 
 ## Screenshots
@@ -98,6 +101,8 @@ Measured on the OneXPlayer Sugar 1 (`SG8350P`, 3.30 GHz Cortex-X4 + Adreno 750) 
 | Stock Sugar 1 (Android 14, reference) | 2,240 | 7,000 | - | - | Reference |
 | RedMagic 9S Pro (3.40 GHz 8 Gen 3 Leading) | 2,310 | 7,225 | - | - | [CPU 18203280](https://browser.geekbench.com/v6/cpu/18203280) |
 | **Sugar 1 on LineageOS 24 (Performance)** | **2,314** | **7,272** | **17,307** | **22,621** | [CPU 19582928](https://browser.geekbench.com/v6/cpu/19582928) · [OpenCL](https://browser.geekbench.com/v6/compute/7012247) · [Vulkan](https://browser.geekbench.com/v6/compute/7012248) |
+
+**Idle efficiency:** In **Quiet** mode with a single screen (smaller panel off), `0%` brightness, and the fan turned off, idle power draw sits at **`1.40 W`** - an estimated **~15.7 hours** of screen-on idle runtime on the 5,700 mAh (~22 Wh) battery.
 
 Battery power draw measured under sustained 4-thread CPU load across Toolbox `v26.12.7+` profiles:
 
