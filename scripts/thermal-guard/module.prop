@@ -1,0 +1,6 @@
+id=sugar-thermal-guard
+name=Sugar 1 Thermal Guard
+version=v1.4
+versionCode=5
+author=visorcraft
+description=Drives the fan when nothing else does and powers the device off before the SoC overheats. Pure shell, no vendor files touched, removes cleanly.

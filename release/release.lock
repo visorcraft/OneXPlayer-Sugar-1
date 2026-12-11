@@ -1,0 +1,93 @@
+# release/release.lock
+#
+# One device release, pinned. flash-lineage.sh and install-tweaks.sh source
+# this file and refuse to run when a value they need is empty, so an
+# unpinned input is a refusal rather than a default.
+#
+# The digests are the ones recorded in LINEAGE.md and SETUP.md for the
+# 2026-12-09 flash that booted. Nothing here is redistributed: the images
+# stay with the backup, outside this repository.
+
+release_id=lineage24-20261211-r8
+
+# The device profile this release was measured on. A unit that reports
+# anything else is refused, not adapted to.
+stock_display_id=V1.0.10.8.CN.G
+lineage_display_id="CP2A.260605.016 release-keys"
+slot=b
+
+# Upstream inputs (never redistributed here). The GSI archive and Magisk APK
+# can be downloaded automatically from their pinned upstream GitHub release URLs
+# by sugar1-install.sh and verified by exact byte size + SHA-256.
+# Keys deliberately do not end in _zip so make-release.sh / verify-release.sh
+# only sign and check the GitHub release assets pinned below.
+stock_ota_sha256=19c187cde673f91cc421b9ea18176d751a8d96b38f5a309aea691410e73f63cc
+stock_ota_bytes=2225415683
+gsi_archive_name=lineage-24.0-20261205-UNOFFICIAL-arm64-gsi.img.tar.gz
+gsi_archive_url=https://github.com/ods-releases/arm64/releases/download/lineage-24.0-20261205-UNOFFICIAL-arm64-gsi/lineage-24.0-20261205-UNOFFICIAL-arm64-gsi.img.tar.gz
+gsi_archive_sha256=2a8bafaddb4f1cbbdf4aab328fc76871d428a3f3519721ae6ee07ca99ea9e650
+gsi_archive_bytes=1751721165
+magisk_apk_name=Magisk-v31.1.apk
+magisk_apk_url=https://github.com/topjohnwu/Magisk/releases/download/v31.1/Magisk-v31.1.apk
+magisk_apk_sha256=89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7
+magisk_apk_bytes=10679283
+
+# The prepared flash set.
+system_img_sha256=16717b5db1d3eaac857254148f6869a81581550ca6e73b7f44cf8772be28ae1e
+system_img_bytes=3576279040
+vendor_boot_gsi_sha256=f89e5696cdfa601dd695e9750a4004710f01f6594376362096eb5ac37d5bd8a3
+vendor_boot_gsi_bytes=17264640
+vbmeta_disabled_sha256=af9f68513affde24dae8d08ba4ac8026e377c87b780dd07c76da8e6b8371c061
+vbmeta_system_disabled_sha256=0cc0e831ef7f8db7c4f62df142dbe9db83b9f2691eaacc7936bdbdfbdab660cc
+
+# The stock restore set. Without these, verified, there is no way back, and
+# flash-lineage.sh refuses to write anything.
+stock_system_img_sha256=6f214fb431f79cf7fc8f292801164e92ad1f231877210e03cbe1e2f8641eab41
+stock_system_img_bytes=1882619904
+stock_vendor_boot_sha256=fe7c0d1db4b5611950a885d38210544bfe94990eb4c7aa00da6a264aa30c0aef
+stock_vbmeta_sha256=a7847a62adf20c30de813e35f6d1016ec93008bbbca3b6b79bcffd6c20a0b0de
+stock_vbmeta_system_sha256=2d970fc35972172cee4e4e3406c243e3b862b78acfb6966b30723d5017c38e95
+stock_init_boot_sha256=5e4489c2685ba308ccbba1e16e6ffaab2ee716d783ce89b75375232e86fd123c
+stock_init_boot_bytes=8388608
+
+# The super layout SETUP.md measured. Sizes are per unit and are read from
+# the device; these names and this snapshot state are not.
+logical_partitions="system_b vendor_b product_b system_ext_b vendor_dlkm_b system_dlkm_b odm_b"
+cows="system_b-cow vendor_b-cow product_b-cow system_ext_b-cow system_dlkm_b-cow odm_b-cow"
+snapshot_update_status=none
+
+# Root and the modules. The guard version is checked against the module.prop
+# in this repository before it is installed.
+magisk_version_code=31100
+guard_version=v1.4
+guard_version_code=5
+
+# Release artifacts are pinned as a pair: <base>_zip is the file name and
+# <base>_sha256 its digest. make-release.sh signs exactly those files, and
+# verify-release.sh checks a manifest against those pinned digests, so a signed
+# manifest from another release cannot pass just because its own files match
+# its own digests.
+#
+# The GPU pair, as published in release/README.md.
+gpu_opengl_zip=adreno-0762.49-xiaomi14.zip
+gpu_opengl_sha256=2f4a50780e6fb3a0f91ea4872a3d7a229b4bf155b8dbd6e0fa3e863a0d86d470
+gpu_vulkan_zip=adreno-v886.6.zip
+gpu_vulkan_sha256=6f1cccbdb9c084159b3b8cb50d31f5f1e9ecef8e5e779dd105aefa9709c4d7ec
+
+# Prebuilt display overlays, produced by scripts/fix-display-overlays.sh --build-zip.
+display_overlays_zip=sugar-display-overlays.zip
+display_overlays_sha256=beb7d7934a91f298bdb5008ee4800de22ba52865f05a8f5adff5d4fc3e69bbae
+
+# The Toolbox, from the OneXPlayer-Sugar-1-Toolbox repository.
+toolbox_version=v26.12.9
+toolbox_helper_module_zip=sugar-toolbox-helper-v26.12.9.zip
+toolbox_helper_module_sha256=cbb12fd63f62e75c35e09182ad79c24dd848b72145b3fe49b527ebd7f5ba630b
+toolbox_apk_zip=sugar1-toolbox-v26.12.9.apk
+toolbox_apk_sha256=bc7bf47b6f31ed98426e11809252aec151b20f464bd1fb0d476d8334cc2fc1d5
+toolbox_apk_cert_sha256=2952e9a33020ff2bfbe34e61322552879b16de1f0a10ba35e4875e6b9f208fac
+
+# Ghost Galleon dual-screen launcher (GPL-3.0, https://github.com/visorcraft/GhostGalleon).
+launcher_version=v0.17.4
+launcher_apk_zip=ghostgalleon-v0.17.4.apk
+launcher_apk_sha256=7fa914b3db1847505ddc019cb503e996707e5a37a4192473d42252aa78d3603e
+launcher_apk_cert_sha256=80f3a2a92818d6f27ff8cff955b9ea8708fa05e2a3e16db155a8d793337a7d22
