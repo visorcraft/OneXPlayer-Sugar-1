@@ -18,7 +18,11 @@
 </p>
 
 > [!WARNING]
-> **This will wipe your device - back up all game saves, photos, and personal files first.**
+> **Proceed at your own risk - this process will wipe your device.**
+>
+> Unlocking your bootloader, flashing firmware, and rooting your device all carry inherent risks, including data loss or potentially bricking your hardware. While the steps and guarded scripts here worked cleanly on our own Sugar 1, there are no guarantees. If you are not comfortable with the possibility of bricking your device, do not proceed. By following this guide, you do so entirely at your own risk; the authors and contributors assume no responsibility or liability for your device or any outcome of your actions.
+>
+> **Back up all game saves, photos, and personal files before you begin.**
 
 ---
 
@@ -115,7 +119,7 @@ Battery power draw measured under sustained 4-thread CPU load across Toolbox `v2
 
 ---
 
-## Hardware &amp; safety guarantees
+## Hardware &amp; installer safeguards
 
 | Property | Pinned / Verified Value |
 |---|---|
